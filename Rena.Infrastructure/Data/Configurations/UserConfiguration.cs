@@ -32,9 +32,6 @@ namespace Rena.Infrastructure.Data.Configurations
             builder.Property(u => u.Phone)
                 .HasMaxLength(20);
 
-            builder.Property(u => u.AvatarUrl)
-                .HasMaxLength(500);
-
             builder.Property(u => u.CreatedAt)
                 .IsRequired();
 

@@ -13,3 +13,4 @@ C:\Users\Admin\source\repos\Rena.API\Rena.Infrastructure\obj\Debug\net8.0\Rena.I
 C:\Users\Admin\source\repos\Rena.API\Rena.Infrastructure\obj\Debug\net8.0\refint\Rena.Infrastructure.dll
 C:\Users\Admin\source\repos\Rena.API\Rena.Infrastructure\obj\Debug\net8.0\Rena.Infrastructure.pdb
 C:\Users\Admin\source\repos\Rena.API\Rena.Infrastructure\obj\Debug\net8.0\ref\Rena.Infrastructure.dll
+C:\Users\Admin\source\repos\Rena.API\Rena.Infrastructure\obj\Debug\net8.0\Rena.Infrastructure.sourcelink.json

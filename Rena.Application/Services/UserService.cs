@@ -1,9 +1,12 @@
 ﻿using AutoMapper;
 using Rena.Application.DTOs.Users;
 using Rena.Application.Interfaces;
+using Rena.Application.Users; 
 using Rena.Domain.Entities;
 using Rena.Domain.Interfaces;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
 
 namespace Rena.Application.Services;
 
@@ -12,12 +15,15 @@ public class UserService : IUserService
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly ILogger<UserService> _logger;
+    private readonly IJwtTokenGenerator _jwtTokenGenerator; 
 
-    public UserService(IUnitOfWork unitOfWork, IMapper mapper, ILogger<UserService> logger)
+    public UserService(IUnitOfWork unitOfWork, IMapper mapper,
+                      ILogger<UserService> logger, IJwtTokenGenerator jwtTokenGenerator)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _logger = logger;
+        _jwtTokenGenerator = jwtTokenGenerator;
     }
 
     public async Task<UserDto?> GetUserByIdAsync(Guid id)
@@ -26,7 +32,8 @@ public class UserService : IUserService
         return user == null ? null : _mapper.Map<UserDto>(user);
     }
 
-    public async Task<UserDto> RegisterUserAsync(RegisterDto registerDto)
+    // CAMBIAR este método para que use AuthResponseDto
+    public async Task<AuthResponseDto> RegisterUserAsync(RegisterDto registerDto)
     {
         // Verificar si el email ya existe
         if (await _unitOfWork.Users.EmailExistsAsync(registerDto.Email))
@@ -36,8 +43,6 @@ public class UserService : IUserService
 
         // Crear usuario
         var user = _mapper.Map<User>(registerDto);
-
-        // En producción, aquí hashearías la contraseña
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
 
         await _unitOfWork.Users.AddAsync(user);
@@ -45,24 +50,33 @@ public class UserService : IUserService
 
         _logger.LogInformation("Usuario registrado: {Email}", registerDto.Email);
 
-        return _mapper.Map<UserDto>(user);
+        // Generar token real
+        var token = _jwtTokenGenerator.GenerateToken(user);
+        var userDto = _mapper.Map<UserDto>(user);
+
+        return new AuthResponseDto
+        {
+            Token = token,
+            User = userDto,
+            Expiration = DateTime.UtcNow.AddHours(24)
+        };
     }
 
-    public async Task<(bool success, UserDto? user, string token)> LoginAsync(LoginDto loginDto)
+    // CAMBIAR este método para que use AuthResponseDto
+    public async Task<AuthResponseDto> LoginAsync(LoginDto loginDto)
     {
         var user = await _unitOfWork.Users.GetByEmailAsync(loginDto.Email);
 
         if (user == null)
         {
-            return (false, null, string.Empty);
+            throw new UnauthorizedAccessException("Credenciales inválidas");
         }
 
-        // En producción, verificar hash de contraseña
         bool passwordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash);
 
         if (!passwordValid)
         {
-            return (false, null, string.Empty);
+            throw new UnauthorizedAccessException("Credenciales inválidas");
         }
 
         // Actualizar último login
@@ -70,10 +84,16 @@ public class UserService : IUserService
         _unitOfWork.Users.Update(user);
         await _unitOfWork.SaveChangesAsync();
 
-        // En producción, generar JWT token real
-        var token = GenerateJwtToken(user);
+        // Generar token real
+        var token = _jwtTokenGenerator.GenerateToken(user);
+        var userDto = _mapper.Map<UserDto>(user);
 
-        return (true, _mapper.Map<UserDto>(user), token);
+        return new AuthResponseDto
+        {
+            Token = token,
+            User = userDto,
+            Expiration = DateTime.UtcNow.AddHours(24)
+        };
     }
 
     public async Task<UserDto> UpdateUserProfileAsync(Guid id, UpdateUserDto updateUserDto)
@@ -99,14 +119,12 @@ public class UserService : IUserService
             return false;
         }
 
-        // Verificar contraseña actual
         bool currentPasswordValid = BCrypt.Net.BCrypt.Verify(changePasswordDto.CurrentPassword, user.PasswordHash);
         if (!currentPasswordValid)
         {
             return false;
         }
 
-        // Actualizar contraseña
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(changePasswordDto.NewPassword);
         _unitOfWork.Users.Update(user);
         await _unitOfWork.SaveChangesAsync();
@@ -128,10 +146,8 @@ public class UserService : IUserService
         return true;
     }
 
-    private string GenerateJwtToken(User user)
+    public Task<IEnumerable<UserDto>> GetAllUsersAsync()
     {
-        // En producción, implementar generación real de JWT
-        // Por ahora retornar un token simulado
-        return $"simulated-jwt-token-for-{user.Id}";
+        throw new NotImplementedException();
     }
 }

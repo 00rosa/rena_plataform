@@ -39,24 +39,24 @@ public class ProductService : IProductService
         return _mapper.Map<IEnumerable<ProductDto>>(products);
     }
 
-    public async Task<IEnumerable<ProductDto>> SearchProductsAsync(string searchTerm, Guid? categoryId = null)
-    {
-        IEnumerable<Domain.Entities.Product> products;
+    //public async Task<IEnumerable<ProductDto>> SearchProductsAsync(string searchTerm, Guid? categoryId = null)
+    //{
+    //    IEnumerable<Domain.Entities.Product> products;
 
-        if (categoryId.HasValue)
-        {
-            products = await _unitOfWork.Products.GetByCategoryAsync(categoryId.Value);
-            products = products.Where(p =>
-                p.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                p.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
-        }
-        else
-        {
-            products = await _unitOfWork.Products.SearchAsync(searchTerm);
-        }
+    //    if (categoryId.HasValue)
+    //    {
+    //        products = await _unitOfWork.Products.GetByCategoryAsync(categoryId.Value);
+    //        products = products.Where(p =>
+    //            p.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+    //            p.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+    //    }
+    //    else
+    //    {
+    //        products = await _unitOfWork.Products.SearchAsync(searchTerm);
+    //    }
 
-        return _mapper.Map<IEnumerable<ProductDto>>(products);
-    }
+    //    return _mapper.Map<IEnumerable<ProductDto>>(products);
+    //}
 
     public async Task<ProductDto> CreateProductAsync(CreateProductDto createProductDto, Guid userId)
     {
@@ -101,6 +101,44 @@ public class ProductService : IProductService
         return _mapper.Map<ProductDto>(createdProduct!);
     }
 
+    //public async Task<ProductDto> UpdateProductAsync(Guid id, UpdateProductDto updateProductDto, Guid userId)
+    //{
+    //    var product = await _unitOfWork.Products.GetByIdAsync(id);
+    //    if (product == null)
+    //    {
+    //        throw new KeyNotFoundException("Producto no encontrado.");
+    //    }
+
+    //    // Verificar que el usuario es el propietario
+    //    if (product.UserId != userId)
+    //    {
+    //        throw new UnauthorizedAccessException("No tienes permisos para editar este producto.");
+    //    }
+
+    //    _mapper.Map(updateProductDto, product);
+
+    //    // Actualizar imágenes si se proporcionan
+    //    if (updateProductDto.ImageUrls != null)
+    //    {
+    //        product.Images.Clear();
+    //        for (int i = 0; i < updateProductDto.ImageUrls.Count; i++)
+    //        {
+    //            product.Images.Add(new ProductImage
+    //            {
+    //                ImageUrl = updateProductDto.ImageUrls[i],
+    //                SortOrder = i
+    //            });
+    //        }
+    //    }
+
+    //    _unitOfWork.Products.Update(product);
+    //    await _unitOfWork.SaveChangesAsync();
+
+    //    // Retornar producto actualizado
+    //    var updatedProduct = await _unitOfWork.Products.GetByIdAsync(id);
+    //    return _mapper.Map<ProductDto>(updatedProduct!);
+    //}
+
     public async Task<ProductDto> UpdateProductAsync(Guid id, UpdateProductDto updateProductDto, Guid userId)
     {
         var product = await _unitOfWork.Products.GetByIdAsync(id);
@@ -115,22 +153,28 @@ public class ProductService : IProductService
             throw new UnauthorizedAccessException("No tienes permisos para editar este producto.");
         }
 
+        // Usar AutoMapper para actualizar solo campos no nulos
         _mapper.Map(updateProductDto, product);
 
         // Actualizar imágenes si se proporcionan
-        if (updateProductDto.ImageUrls != null)
+        if (updateProductDto.ImageUrls != null && updateProductDto.ImageUrls.Any())
         {
             product.Images.Clear();
             for (int i = 0; i < updateProductDto.ImageUrls.Count; i++)
             {
                 product.Images.Add(new ProductImage
                 {
+                    Id = Guid.NewGuid(),
+                    ProductId = product.Id,
                     ImageUrl = updateProductDto.ImageUrls[i],
-                    SortOrder = i
+                    SortOrder = i,
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
                 });
             }
         }
 
+        product.UpdatedAt = DateTime.UtcNow;
         _unitOfWork.Products.Update(product);
         await _unitOfWork.SaveChangesAsync();
 
@@ -138,6 +182,7 @@ public class ProductService : IProductService
         var updatedProduct = await _unitOfWork.Products.GetByIdAsync(id);
         return _mapper.Map<ProductDto>(updatedProduct!);
     }
+
 
     public async Task<bool> DeleteProductAsync(Guid id, Guid userId)
     {
@@ -180,5 +225,23 @@ public class ProductService : IProductService
         await _unitOfWork.SaveChangesAsync();
 
         return true;
+    }
+    public async Task<IEnumerable<ProductDto>> SearchProductsAsync(string searchTerm, Guid? categoryId = null)
+    {
+        IEnumerable<Product> products;
+
+        if (categoryId.HasValue)
+        {
+            products = await _unitOfWork.Products.GetByCategoryAsync(categoryId.Value);
+            products = products.Where(p =>
+                (p.Title != null && p.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)) ||
+                (p.Description != null && p.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)));
+        }
+        else
+        {
+            products = await _unitOfWork.Products.SearchAsync(searchTerm);
+        }
+
+        return _mapper.Map<IEnumerable<ProductDto>>(products);
     }
 }

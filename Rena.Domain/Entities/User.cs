@@ -13,7 +13,6 @@ public class User : BaseEntity
     public string PasswordHash { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string? Phone { get; set; }
-    public string? AvatarUrl { get; set; }
     public DateTime? LastLogin { get; set; }
 
     // Navigation properties

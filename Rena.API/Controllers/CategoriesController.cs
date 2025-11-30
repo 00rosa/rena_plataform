@@ -76,4 +76,42 @@ public class CategoriesController : ControllerBase
             return StatusCode(500, "Error interno del servidor");
         }
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateCategory(Guid id, [FromBody] UpdateCategoryDto updateCategoryDto)
+    {
+        try
+        {
+            var result = await _categoryService.UpdateCategoryAsync(id, updateCategoryDto);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al actualizar categoría {CategoryId}", id);
+            return BadRequest(new { message = "Error al actualizar categoría" });
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteCategory(Guid id)
+    {
+        try
+        {
+            var result = await _categoryService.DeleteCategoryAsync(id);
+            if (!result)
+            {
+                return NotFound();
+            }
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al eliminar categoría {CategoryId}", id);
+            return BadRequest(new { message = "Error al eliminar categoría" });
+        }
+    }
 }

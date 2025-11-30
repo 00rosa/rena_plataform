@@ -9,3 +9,4 @@ C:\Users\Admin\source\repos\Rena.API\Rena.Domain\obj\Debug\net8.0\Rena.Domain.dl
 C:\Users\Admin\source\repos\Rena.API\Rena.Domain\obj\Debug\net8.0\refint\Rena.Domain.dll
 C:\Users\Admin\source\repos\Rena.API\Rena.Domain\obj\Debug\net8.0\Rena.Domain.pdb
 C:\Users\Admin\source\repos\Rena.API\Rena.Domain\obj\Debug\net8.0\ref\Rena.Domain.dll
+C:\Users\Admin\source\repos\Rena.API\Rena.Domain\obj\Debug\net8.0\Rena.Domain.sourcelink.json

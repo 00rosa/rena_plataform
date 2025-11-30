@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Rena.Domain")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8214aadeebcaaf9cc3487a5ca526eea44e7eb1b4")]
 [assembly: System.Reflection.AssemblyProductAttribute("Rena.Domain")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Rena.Domain")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
